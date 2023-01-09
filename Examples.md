@@ -1,4 +1,4 @@
-# Epoch loop
+# Epoch and Logging
 
 ```python
 import alopex as ap
@@ -17,14 +17,39 @@ eval_epoch = ap.eval_epoch(eval_step, prefix="val/")
 
 logger = ap.LoggerCollection(
     ap.ConsoleLogger(),
-    ap.JsonLogger(save_dir="logs/"),
+    ap.DiskLogger(save_dir="logs/"),
 )
 
-for epoch in range(128):
+for epoch in range(max_epochs):
     # Summary is averages of logged scalars in step functions.
     train_state, summary = train_epoch(train_state, train_loader)
     summary |= eval_epoch(train_state, val_loader)
     assert summary == {"train/loss": 0, "train/acc1": 1.0, "val/loss": 0.5, "val/acc1": 0.75}
 
     logger.log_summary(summary, epoch=epoch)
+```
+
+# Statistic Transformation
+
+```python
+def add(x, y):
+    return x + y
+
+FLOPs = ap.flop(add)(1, 1)  
+GFLOPs = ap.flop(add, unit="G")(1, 1)  
+MACs = ap.mac(add)(1, 1)
+latency = ap.latency(add, num_iters=100, warmup_iters=100)(1, 1)  # seconds / forward pass.
+memory_access = ap.memory_access(add)(1, 1)
+```
+
+# Harvest Transformation
+
+```python
+def fun(x, y):
+    x = ap.sow(2 * x, tag="tracked", name="x")
+    return x + y
+
+assert fun(1, 2) == 4
+assert ap.plant(fun, tag="tracked")({"x": 10})(1, 2) == 12
+assert ap.reap(fun, tag="tracked")(1, 2) == {"x": 2}
 ```
