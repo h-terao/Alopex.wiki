@@ -1,5 +1,7 @@
 # Epoch and Logging
 
+Epoch loop and logging are common training routines for deep learning experiments. Alopex provides transformation functions that transform step functions into epoch functions and simple loggers. These functions shorten epoch loop and logging implementation as follows:
+
 ```python
 import alopex as ap
 
@@ -31,7 +33,10 @@ for epoch in range(max_epochs):
 
 # Statistic Transformation
 
+Statistic transformation creates functions that compute statistics of the wrapped functions. For example, you can obtain FLOPs, MACs, and latency of functions.
+
 ```python
+@jax.jit
 def add(x, y):
     return x + y
 
@@ -43,6 +48,8 @@ memory_access = ap.memory_access(add)(1, 1)
 ```
 
 # Harvest Transformation
+
+Harvest transformation
 
 ```python
 def fun(x, y):
